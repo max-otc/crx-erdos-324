@@ -21,7 +21,7 @@ sources:
     id: "https://alpo.ge/statements_only.tar.gz"
     location: "FourTermEquation.lean, SHA-256 d3f2dd28ba65e089b505f5f7b7d706464e4b41dcfa8828cb2b170cd33820ca2e, released 7 December 2026"
     relationship: "other"
-    note: "The hypothesis of every compared theorem; copied byte for byte into Challenge.lean (module header added, the unproved closing declaration `statement` omitted). Its height bound is applied at one exponent N. The proofs of the announced results have not been released."
+    note: "The hypothesis of every compared theorem; Challenge.lean imports it from Alpoge/FourTermEquation.lean, which fetch-alpoge.sh downloads and checks against its SHA-256; this repository does not contain the file. Its height bound is applied at one exponent N. The proofs of the announced results have not been released."
   - title: "Stockage diophantien et hypothèse abc généralisée"
     authors:
       - "G. Cornelissen"
