@@ -3,77 +3,47 @@ module
 public import Mathlib
 
 /-!
-# Erdős Problem 324 from L. Alpöge's four-term equation statement
+# Erdős Problem 324 from the four-term n-conjecture
 
-L. Alpöge released Lean statements of results he announced, without their proofs, on 7 December 2026
-(https://alpo.ge/statements_only.tar.gz). Each theorem in this file proves an implication from one of
-those statements, `FourTermEquation.Statement`, to statements of formal-conjectures
-(https://github.com/google-deepmind/formal-conjectures, commit `599cfdf`). No theorem proves
-`FourTermEquation.Statement`: it is a hypothesis of each theorem.
+Each theorem in this file proves a statement of formal-conjectures
+(https://github.com/google-deepmind/formal-conjectures, commit `599cfdf`) from a hypothesis.
 
-`FourTermEquation.Statement` is a height bound for the equation
-`c₀ x₀ ^ N + c₁ x₁ ^ N + c₂ x₂ ^ N + c₃ x₃ ^ N = 0` over a number field `F`, for `N ≥ 7`, `N ≠ 8`,
-nonzero coefficients `c`, and solutions `x` off the lines (no two terms sum to zero):
-`N · h(x) ≤ h(c⁻¹) + ack(13, 28) · s(c) + ack(13, [F : ℚ] + 29) · (1 + log |disc F|)`, where `h` is
-the logarithmic height, `s(c)` is the sum of `log N(v)` over the finite places `v` at which some `cᵢ`
-is not a unit, and `ack` is the Ackermann function.
+The hypothesis is the n-conjecture of Browkin and Brzeziński (Math. Comp. 62 (1994)) for four
+terms, in a weak form with some exponent `κ`: there are `κ` and `C` such that for all integers
+`x₀ + x₁ + x₂ + x₃ = 0` with `gcd = 1` and no vanishing sum over a nonempty proper set of indices,
+every `|xᵢ| ≤ C · rad(|x₀ x₁ x₂ x₃|) ^ κ`. Browkin and Brzeziński conjecture this with `κ = 3 + ε`
+for every `ε > 0`, which implies the form here. It is open.
 
-The text from the first `set_option` to `end FourTermEquation` is copied byte for byte from his file
-`FourTermEquation.lean`
-(SHA-256 `d3f2dd28ba65e089b505f5f7b7d706464e4b41dcfa8828cb2b170cd33820ca2e`), with two changes: this module header replaces `import Mathlib`, and his closing
-declaration `theorem statement : Statement := sorry` is omitted. The definitions and statements copied
-from formal-conjectures (`FormalConjectures/ErdosProblems/324.lean`) are verbatim; each theorem is named after its formal-conjectures
-statement, with the suffix `_of_statement`.
+The definitions `ABC.radical` and the formal-conjectures statements are copied verbatim from
+formal-conjectures (Apache-2.0), files `FormalConjectures/ErdosProblems/324.lean`, `FormalConjectures/Wikipedia/ABC.lean`, with the same names. The hypothesis is written out in
+each theorem.
 -/
 
 @[expose] public section
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
+namespace ABC
 
-noncomputable section
-namespace FourTermEquation
+/--
+The radical of `n` denoted is the product of the distinct prime factors of `n`.
+-/
+def radical (n : ℕ) : ℕ := n.primeFactors.prod id
 
-namespace Arithmetic.LevelSeven.NumberFieldForm
-open NumberField Height Module
-open IsDedekindDomain
-
-def count {F : Type} [Field F] [NumberField F] (P : HeightOneSpectrum (𝓞 F) → Prop) : ℝ :=
-  ∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : P v), Real.log (Ideal.absNorm v.asIdeal)
-
-end Arithmetic.LevelSeven.NumberFieldForm
-
-namespace Arithmetic.PlaneOctic
-open NumberField IsDedekindDomain Height Module Arithmetic.LevelSeven.NumberFieldForm
-
-def HeightLe {F : Type} [Field F] [NumberField F] (n N : ℕ) (c x : Fin 4 → F) : Prop :=
-  N * logHeight x ≤ logHeight c⁻¹ + (ack 13 28 * (count fun v : HeightOneSpectrum (𝓞 F) =>
-    ∃ i, v.valuation F (c i) ≠ 1) + ack 13 (finrank ℚ F + n) * (1 + Real.log |(discr F : ℝ)|))
-
-def OffLines : Prop := ∀ (F : Type) [Field F] [NumberField F] (N : ℕ), 7 ≤ N → N ≠ 8 → ∀ c x : Fin 4 → F,
-  (∀ i, c i ≠ 0) → ∑ i, c i * x i ^ N = 0 → (∀ i j, i ≠ j → c i * x i ^ N + c j * x j ^ N ≠ 0) → HeightLe 29 N c x
-
-end Arithmetic.PlaneOctic
-
-def Bound : Prop :=
-  Arithmetic.PlaneOctic.OffLines
-
-def Statement : Prop :=
-  Bound
-
-end FourTermEquation
+end ABC
 
 open scoped Polynomial
 
 namespace Erdos324
 
+open ABC in
 /-- Erdős Problem 324: there is a polynomial $f \in \mathbb{Z}[x]$ such that the sums
 $f(a) + f(b)$ with $a < b$ nonnegative integers are pairwise distinct.
 
-The conclusion is formal-conjectures `Erdos324.erdos_324`, verbatim; the hypothesis is
-`FourTermEquation.Statement`. -/
-theorem erdos_324_of_statement (h : FourTermEquation.Statement) :
+The conclusion is formal-conjectures `Erdos324.erdos_324`, verbatim; the hypothesis is described in the module documentation. -/
+theorem erdos_324_of_nConjecture4
+    (hn : ∃ κ C : ℝ, ∀ x : Fin 4 → ℤ, ∑ i, x i = 0 →
+      (∀ s : Finset (Fin 4), s.Nonempty → s ≠ Finset.univ → ∑ i ∈ s, x i ≠ 0) →
+      Finset.univ.gcd x = 1 → (∀ i, x i ≠ 0) →
+      ∀ i, |(x i : ℝ)| ≤ C * (radical (∏ i, x i).natAbs : ℝ) ^ κ) :
     ∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ) :=
   sorry
 

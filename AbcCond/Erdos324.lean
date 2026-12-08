@@ -1,28 +1,18 @@
 module
 
 public import Mathlib
-public import Alpoge.FourTermEquation
 public import AbcCond.Conjectures
 
 @[expose] public section
 
 /-!
-# Erdős Problem 324 from the released four-term equation statement
+# Erdős Problem 324 from the four-term n-conjecture
 
-`erdos_324_of_statement` derives the formal-conjectures statement of Erdős Problem 324
-(formal-conjectures 599cfdf, `Erdos324.erdos_324`) from `FourTermEquation.Statement`
-(statements_only release, 7 Dec 2026, SHA-256 d3f2dd28…).
-
-The witness is `f = X ^ N` for one `N ≥ 9` with `N * log 2 > ack 13 30`.
-A collision `a ^ N + b ^ N = c ^ N + d ^ N` with `a < b`, `c < d`, `(a, b) ≠ (c, d)` gives a
-point `x = (a, b, c, d)` of `x₀ ^ N + x₁ ^ N - x₂ ^ N - x₃ ^ N = 0` over `ℚ` off the lines.
-The coefficients `(1, 1, -1, -1)` are units, so `HeightLe 29 N` reads
-`N * logHeight x ≤ ack 13 30`. The entries of `x` are distinct, so `logHeight x ≥ log 2`.
-
-`erdos_324_of_nConjecture4` derives the same statement from `NConjecture4`, the
-Browkin–Brzeziński n-conjecture for four terms with some exponent `κ`. The witness is `X ^ N`
-with `4 ∣ N`: Fermat for exponent 4 removes a zero entry, and the coprime collision
-`(y₀ ^ N, y₁ ^ N, -y₂ ^ N, -y₃ ^ N)` gives `M ^ N ≤ C * M ^ (4 * ⌈κ⌉)` with `M ≥ 2`.
+`erdos_324_of_nConjecture4` derives the formal-conjectures statement of Erdős Problem 324
+(formal-conjectures 599cfdf, `Erdos324.erdos_324`) from `NConjecture4`, the Browkin–Brzeziński
+n-conjecture for four terms with some exponent `κ`. The witness is `X ^ N` with `4 ∣ N`: Fermat for
+exponent 4 removes a zero entry, and the coprime collision `(y₀ ^ N, y₁ ^ N, -y₂ ^ N, -y₃ ^ N)` gives
+`M ^ N ≤ C * M ^ (4 * ⌈κ⌉)` with `M ≥ 2`.
 -/
 
 open scoped Polynomial
@@ -30,171 +20,10 @@ open scoped Polynomial
 namespace AbcCond.Erdos324
 
 open NumberField Height IsDedekindDomain
-open FourTermEquation.Arithmetic.LevelSeven.NumberFieldForm
-open FourTermEquation.Arithmetic.PlaneOctic
 
 /-- The formal-conjectures statement `Erdos324.erdos_324`, copied verbatim. -/
 def FCStatement : Prop :=
   ∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ)
-
-/-- Units have valuation `1` at every finite place, so the bad-place term vanishes. -/
-lemma count_signs :
-    count (fun v : HeightOneSpectrum (𝓞 ℚ) =>
-      ∃ i, v.valuation ℚ ((![1, 1, -1, -1] : Fin 4 → ℚ) i) ≠ 1) = 0 := by
-  have h : ∀ v : HeightOneSpectrum (𝓞 ℚ),
-      ¬ ∃ i, v.valuation ℚ ((![1, 1, -1, -1] : Fin 4 → ℚ) i) ≠ 1 := by
-    rintro v ⟨i, hi⟩
-    fin_cases i <;> simp at hi
-  simp [count, h]
-
-/-- The coefficient vector `(1, 1, -1, -1)⁻¹` has logarithmic height `0`. -/
-lemma logHeight_signs_inv : logHeight ((![1, 1, -1, -1] : Fin 4 → ℚ)⁻¹) = 0 := by
-  have hc : (![1, 1, -1, -1] : Fin 4 → ℚ)⁻¹ = ((↑) : ℤ → ℚ) ∘ ![1, 1, -1, -1] := by
-    funext i
-    fin_cases i <;> simp
-  have hg : Finset.univ.gcd (![1, 1, -1, -1] : Fin 4 → ℤ) = 1 := by
-    have h1 : Finset.univ.gcd (![1, 1, -1, -1] : Fin 4 → ℤ) ∣ 1 :=
-      Finset.gcd_dvd (f := (![1, 1, -1, -1] : Fin 4 → ℤ)) (Finset.mem_univ 0)
-    rw [← Finset.normalize_gcd, normalize_eq_one]
-    exact isUnit_of_dvd_one h1
-  have hs : (⨆ i, |(![1, 1, -1, -1] : Fin 4 → ℤ) i|) = 1 := by
-    have : (fun i => |(![1, 1, -1, -1] : Fin 4 → ℤ) i|) = fun _ => 1 := by
-      funext i
-      fin_cases i <;> simp
-    rw [this, ciSup_const]
-  rw [hc, Rat.logHeight_eq_max_abs_of_gcd_eq_one hg, hs]
-  simp
-
-/-- An integer point with pairwise distinct entries has logarithmic height at least `log 2`. -/
-lemma log_two_le_logHeight (y : Fin 4 → ℤ) (hy : Function.Injective y) :
-    Real.log 2 ≤ logHeight (((↑) : ℤ → ℚ) ∘ y) := by
-  obtain ⟨y', hy', hg'⟩ := Finset.extract_gcd y Finset.univ_nonempty
-  have hy'' : ∀ i, y i = Finset.univ.gcd y * y' i := fun i => hy' i (Finset.mem_univ i)
-  have hg0 : Finset.univ.gcd y ≠ 0 := by
-    intro h
-    have h01 : y 0 = y 1 := by rw [hy'' 0, hy'' 1, h, zero_mul, zero_mul]
-    exact absurd (hy h01) (by decide)
-  have hsmul : ((↑) : ℤ → ℚ) ∘ y = ((Finset.univ.gcd y : ℤ) : ℚ) • (((↑) : ℤ → ℚ) ∘ y') := by
-    funext i
-    simp [hy'' i]
-  have hinj : Function.Injective y' := by
-    intro i j hij
-    apply hy
-    rw [hy'' i, hy'' j, hij]
-  rw [hsmul, logHeight_eq_log_mulHeight, mulHeight_smul_eq_mulHeight _ (by exact_mod_cast hg0),
-    Rat.mulHeight_eq_max_abs_of_gcd_eq_one hg']
-  have h2 : (2 : ℤ) ≤ ⨆ i, |y' i| := by
-    by_contra hlt
-    push Not at hlt
-    have hb : ∀ i, |y' i| ≤ 1 := fun i =>
-      Int.lt_add_one_iff.mp (lt_of_le_of_lt (le_ciSup (f := fun i => |y' i|) (Set.finite_range _).bddAbove i) hlt)
-    have n01 : y' 0 ≠ y' 1 := fun h => absurd (hinj h) (by decide)
-    have n02 : y' 0 ≠ y' 2 := fun h => absurd (hinj h) (by decide)
-    have n03 : y' 0 ≠ y' 3 := fun h => absurd (hinj h) (by decide)
-    have n12 : y' 1 ≠ y' 2 := fun h => absurd (hinj h) (by decide)
-    have n13 : y' 1 ≠ y' 3 := fun h => absurd (hinj h) (by decide)
-    have n23 : y' 2 ≠ y' 3 := fun h => absurd (hinj h) (by decide)
-    have b0 := abs_le.mp (hb 0)
-    have b1 := abs_le.mp (hb 1)
-    have b2 := abs_le.mp (hb 2)
-    have b3 := abs_le.mp (hb 3)
-    omega
-  exact Real.log_le_log (by norm_num) (by exact_mod_cast h2)
-
-/-- The released four-term equation statement implies Erdős Problem 324. -/
-theorem erdos_324_of_statement (h : FourTermEquation.Statement) : FCStatement := by
-  classical
-  -- `N` with `ack 13 (finrank ℚ ℚ + 29) < N * log 2`; the Ackermann value stays abstract.
-  obtain ⟨N, hN7, hN8, hNA⟩ : ∃ N : ℕ, 7 ≤ N ∧ N ≠ 8 ∧
-      ((ack 13 (Module.finrank ℚ ℚ + 29) : ℕ) : ℝ) < N * Real.log 2 := by
-    generalize ((ack 13 (Module.finrank ℚ ℚ + 29) : ℕ) : ℝ) = A
-    refine ⟨⌈A / Real.log 2⌉₊ + 9, by omega, by omega, ?_⟩
-    have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    have h1 : A / Real.log 2 ≤ ⌈A / Real.log 2⌉₊ := Nat.le_ceil _
-    rw [div_le_iff₀ hl] at h1
-    push_cast
-    nlinarith
-  refine ⟨Polynomial.X ^ N, ?_⟩
-  rintro ⟨a, b⟩ hab ⟨c, d⟩ hcd heq
-  simp only [Set.mem_ofPred_eq] at hab hcd
-  simp only [Polynomial.eval_pow, Polynomial.eval_X] at heq
-  by_contra hne
-  have hN0 : N ≠ 0 := by omega
-  have hnat : a ^ N + b ^ N = c ^ N + d ^ N := by exact_mod_cast heq
-  have hpow : Function.Injective (fun n : ℕ => n ^ N) := Nat.pow_left_injective hN0
-  -- the four entries are pairwise distinct
-  have hac : a ≠ c := by
-    rintro rfl
-    have hbd : b ^ N = d ^ N := by omega
-    exact hne (by rw [hpow hbd])
-  have hbd : b ≠ d := by
-    rintro rfl
-    have had : a ^ N = c ^ N := by omega
-    exact hne (by rw [hpow had])
-  have had : a ≠ d := by
-    rintro rfl
-    have hbc : b ^ N = c ^ N := by omega
-    have := hpow hbc
-    omega
-  have hbc : b ≠ c := by
-    rintro rfl
-    have had' : a ^ N = d ^ N := by omega
-    have := hpow had'
-    omega
-  -- the point `x` and the coefficients `c`
-  have hx : (![(a : ℚ), b, c, d] : Fin 4 → ℚ) = ((↑) : ℤ → ℚ) ∘ ![(a : ℤ), b, c, d] := by
-    funext i
-    fin_cases i <;> simp
-  have hQ : (a : ℚ) ^ N + (b : ℚ) ^ N = (c : ℚ) ^ N + (d : ℚ) ^ N := by exact_mod_cast hnat
-  have qac : (a : ℚ) ^ N ≠ (c : ℚ) ^ N := by exact_mod_cast hpow.ne hac
-  have qad : (a : ℚ) ^ N ≠ (d : ℚ) ^ N := by exact_mod_cast hpow.ne had
-  have pa : (0 : ℚ) ≤ (a : ℚ) ^ N := by positivity
-  have pc : (0 : ℚ) ≤ (c : ℚ) ^ N := by positivity
-  have pb : (0 : ℚ) < (b : ℚ) ^ N := by
-    have : (0 : ℚ) < b := by exact_mod_cast (show 0 < b by omega)
-    positivity
-  have pd : (0 : ℚ) < (d : ℚ) ^ N := by
-    have : (0 : ℚ) < d := by exact_mod_cast (show 0 < d by omega)
-    positivity
-  have hcoef : ∀ i, (![1, 1, -1, -1] : Fin 4 → ℚ) i ≠ 0 := by
-    intro i
-    fin_cases i <;> simp
-  have hsum : ∑ i, (![1, 1, -1, -1] : Fin 4 → ℚ) i * (![(a : ℚ), b, c, d] : Fin 4 → ℚ) i ^ N
-      = 0 := by
-    rw [Fin.sum_univ_four]
-    simp only [Matrix.cons_val, one_mul, neg_one_mul]
-    linarith
-  have hoff : ∀ i j, i ≠ j →
-      (![1, 1, -1, -1] : Fin 4 → ℚ) i * (![(a : ℚ), b, c, d] : Fin 4 → ℚ) i ^ N +
-        (![1, 1, -1, -1] : Fin 4 → ℚ) j * (![(a : ℚ), b, c, d] : Fin 4 → ℚ) j ^ N ≠ 0 := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val, one_mul, neg_one_mul] <;>
-      first
-        | exact absurd rfl hij
-        | (intro h0
-           first
-             | linarith
-             | exact qac (by linarith)
-             | exact qad (by linarith))
-  have key := h ℚ N hN7 hN8 ![1, 1, -1, -1] ![(a : ℚ), b, c, d] hcoef hsum hoff
-  unfold HeightLe at key
-  rw [logHeight_signs_inv, count_signs, Rat.numberField_discr] at key
-  generalize ((ack 13 (Module.finrank ℚ ℚ + 29) : ℕ) : ℝ) = A at key hNA
-  generalize ((ack 13 28 : ℕ) : ℝ) = B at key
-  simp only [Int.cast_one, abs_one, Real.log_one, add_zero, mul_one, mul_zero, zero_add] at key
-  -- lower bound `log 2 ≤ logHeight x`
-  have hyinj : Function.Injective (![(a : ℤ), b, c, d] : Fin 4 → ℤ) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> omega
-  have hlow := log_two_le_logHeight _ hyinj
-  rw [← hx] at hlow
-  have hNpos : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-  nlinarith [mul_le_mul_of_nonneg_left hlow hNpos]
-
-/-- Unconditional form. It carries `sorryAx` until the proof of `FourTermEquation.statement`
-is released; it then needs no change. -/
-theorem erdos_324 : FCStatement := erdos_324_of_statement FourTermEquation.statement
 
 /-! ### Erdős 324 from the four-term n-conjecture -/
 

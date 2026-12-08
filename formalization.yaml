@@ -1,7 +1,7 @@
 version: "v0.4"
 project:
-  name: "Erdős Problem 324 from L. Alpöge's four-term equation statement"
-  description: "A Lean 4 proof that the height bound for four-term equations released by L. Alpöge on 7 December 2026 (FourTermEquation.Statement, announced without proof) implies Erdős Problem 324 in its formal-conjectures form: there is a polynomial f ∈ ℤ[x] such that the sums f(a) + f(b) with a < b nonnegative integers are pairwise distinct. The witness is f = x^N for one N ≥ 9 with N·log 2 > ack(13, 30): a collision a^N + b^N = c^N + d^N is a solution of x₀^N + x₁^N - x₂^N - x₃^N = 0 off the lines, the coefficients are units, so the bound reads N·h(x) ≤ ack(13, 30), while distinct entries give h(x) ≥ log 2. The result is conditional on the released statement."
+  name: "Erdős Problem 324 from the four-term n-conjecture"
+  description: "A Lean 4 proof that the n-conjecture of Browkin and Brzeziński for four terms, in a weak form with some exponent κ, implies Erdős Problem 324 in its formal-conjectures form: there is a polynomial f ∈ ℤ[x] such that the sums f(a) + f(b) with a < b nonnegative integers are pairwise distinct. The witness is f = x^N with 4 | N and N large: Fermat for exponent 4 removes a zero entry, and a collision gives a coprime relation (y₀^N, y₁^N, -y₂^N, -y₃^N) with no vanishing subsum, for which the conjecture gives M^N ≤ C·M^(4⌈κ⌉) with M ≥ 2, a contradiction. The result is conditional on the n-conjecture."
   authors:
     - "Max Guillabert"
   license: "Apache-2.0"
@@ -12,16 +12,16 @@ classification:
     - "math.NT"
   msc2020:
     - "11D41"
-    - "11G50"
+    - "11D72"
 sources:
-  - title: "Lean statements of announced results (statements_only release), file FourTermEquation.lean"
+  - title: "Some remarks on the abc-conjecture"
     authors:
-      - "Levent Alpöge"
-    type: "Lean statement file"
-    id: "https://alpo.ge/statements_only.tar.gz"
-    location: "FourTermEquation.lean, SHA-256 d3f2dd28ba65e089b505f5f7b7d706464e4b41dcfa8828cb2b170cd33820ca2e, released 7 December 2026"
-    relationship: "other"
-    note: "The hypothesis of every compared theorem; copied byte for byte into Challenge.lean (module header added, the unproved closing declaration `statement` omitted). Its height bound is applied at one exponent N. The proofs of the announced results have not been released."
+      - "J. Browkin"
+      - "J. Brzeziński"
+    type: "article"
+    id: "Math. Comp. 62 (1994), 931-939"
+    relationship: "background"
+    note: "The n-conjecture; for n = 4 its exponent 3 + ε implies the hypothesis of the compared theorem."
   - title: "Stockage diophantien et hypothèse abc généralisée"
     authors:
       - "G. Cornelissen"
@@ -48,19 +48,22 @@ related_formalizations:
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/ErdosProblems/324.lean"
     relationship: "other"
     note: "formal-conjectures (commit 599cfdf): `Erdos324.erdos_324`. The conclusions of the compared theorems are copied verbatim from these statements."
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/Wikipedia/ABC.lean"
+    relationship: "other"
+    note: "formal-conjectures `ABC.radical`, copied verbatim for the hypothesis."
   - id: "https://github.com/dannyadkins/vibemath"
     relationship: "independent"
-    note: "D. Adkins, notes/erdos-324: a Lean proof that FourTermEquation.Statement implies erdos_324, with the witness (MX + 1)^7 (8 December 2026). The Lean here was written without its code."
+    note: "D. Adkins, notes/erdos-324: a Lean proof of erdos_324 from a different hypothesis, the four-term equation statement announced by L. Alpöge (8 December 2026). The Lean here was written without its code."
 status:
-  scope: "Erdős Problem 324 (formal-conjectures erdos_324), conditional on FourTermEquation.Statement. The repository also proves erdos_324 from the four-term n-conjecture of Browkin and Brzeziński (`AbcCond.Erdos324.erdos_324_of_nConjecture4`); that theorem is not compared here, and erdos_324.variants.quintic is not addressed. The released statement files in Alpoge/ end with `theorem statement : Statement := sorry` (their proofs are not released); the compared theorems do not use them, and no other sorry occurs."
-  sorry_count: 2
+  scope: "Erdős Problem 324 (formal-conjectures erdos_324), conditional on the four-term n-conjecture in the weak form. erdos_324.variants.quintic is not addressed."
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
     - "propext"
     - "Classical.choice"
     - "Quot.sound"
   main_results:
-    - declaration: "Erdos324.erdos_324_of_statement"
+    - declaration: "Erdos324.erdos_324_of_nConjecture4"
       file: "Solution.lean"
       sorry_count: 0
       axioms:
@@ -77,7 +80,7 @@ automation:
       tool_setup: "The proofs and the Lean development were written by AI systems (Claude models, Anthropic) in a research process run by CRX."
   notes: "No human mathematician has yet checked the proofs."
 fidelity:
-  divergences: "None in the conclusion: it is the formal-conjectures statement, verbatim. The hypothesis is L. Alpöge's four-term equation statement."
+  divergences: "None in the conclusion: it is the formal-conjectures statement, verbatim. The hypothesis is a weak form (some exponent κ) of the Browkin-Brzeziński n-conjecture for n = 4."
 review:
   status: "agent-reviewed"
   notes: "Lean build on Lean v4.37.0-rc1 with Mathlib 31ce06ea, axiom check of every compared theorem (propext, Classical.choice, Quot.sound), and a local Challenge/Solution comparison. The mathematics and the copied statements were checked by independent AI readers. Palomar's Comparator check follows submission. No human referee has reviewed the proofs."

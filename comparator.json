@@ -2,7 +2,7 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "Erdos324.erdos_324_of_statement"
+    "Erdos324.erdos_324_of_nConjecture4"
   ],
   "permitted_axioms": [
     "propext",
