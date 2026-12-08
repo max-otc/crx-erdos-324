@@ -1,6 +1,10 @@
-import Mathlib
-import Alpoge.FourTermEquation
-import AbcCond.Conjectures
+module
+
+public import Mathlib
+public import Alpoge.FourTermEquation
+public import AbcCond.Conjectures
+
+@[expose] public section
 
 /-!
 # Erdős Problem 324 from the released four-term equation statement

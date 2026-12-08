@@ -1,2 +1,4 @@
-import AbcCond.Conjectures
-import AbcCond.Erdos324
+module
+
+public import AbcCond.Conjectures
+public import AbcCond.Erdos324
