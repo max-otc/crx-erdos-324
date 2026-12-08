@@ -12,9 +12,9 @@
 | `erdos_324_of_nConjecture4` | `NConjecture4 → FCStatement` (four-term n-conjecture) | propext, Classical.choice, Quot.sound |
 | `erdos_324` | the same from Alpöge's statement | also `sorryAx` until his proof is released |
 
-`FourTermEquation.Statement` is the statement released by L. Alpöge on 7 December 2026 (`Alpoge/`, copied byte for byte; its proof is not yet released). A short paper follows in this repository.
+`FourTermEquation.Statement` is the statement released by L. Alpöge on 7 December 2026 (`Alpoge/`, fetched by `fetch-alpoge.sh` and checked by SHA-256; its proof is not yet released). A short paper follows in this repository.
 
-**Build.** Lean v4.37.0-rc1, Mathlib `31ce06ea`: `lake exe cache get && lake build`.
+**Build.** Lean v4.37.0-rc1, Mathlib `31ce06ea`: `./fetch-alpoge.sh && lake exe cache get && lake build`.
 
 **License.** Apache-2.0 for `AbcCond/`. The files in `Alpoge/` belong to their author (`Alpoge/SOURCE.md`).
 
